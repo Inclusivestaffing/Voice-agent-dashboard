@@ -15,9 +15,9 @@ export const RETELL_BREAKDOWNS: { id: string; label: string }[] = [
   { id: "call_type", label: "Call Type" },
 ];
 
-export function parseBreakdown(v: string | undefined, customKeys: string[]): Dimension | undefined {
+export function parseBreakdown(v: string | undefined, customKeys: string[], extra: { id: string }[] = []): Dimension | undefined {
   if (!v) return undefined;
-  if (RETELL_BREAKDOWNS.some((b) => b.id === v)) return v as Dimension;
+  if ([...RETELL_BREAKDOWNS, ...extra].some((b) => b.id === v)) return v as Dimension;
   if (v.startsWith("custom:") && customKeys.includes(v.slice(7))) return v as Dimension;
   return undefined;
 }
@@ -32,10 +32,14 @@ export function parseBreakdown(v: string | undefined, customKeys: string[]): Dim
  *  6. Disconnection Reason (column over time) · Call Picked Up Rate · Call Transfer Rate (bar by agent)
  * plus the dashboard-wide Breakdown, Hour/Day/Week/Month buckets and previous-period comparison.
  */
-export default function RetellAnalytics({ calls, prevCalls, range, prevRange, timezone, bucket, compare, breakdown, customKeys = [] }: {
+export default function RetellAnalytics({ calls, prevCalls, range, prevRange, timezone, bucket, compare, breakdown, customKeys = [], extraBreakdowns = [], intro }: {
   calls: AnalyticsCall[]; prevCalls: AnalyticsCall[]; range: { from: string; to: string }; prevRange: { from: string; to: string };
   timezone: string; bucket: Bucket; compare: boolean; breakdown?: Dimension; customKeys?: string[];
+  /** Breakdowns offered before Retell's own (the Overview adds "Workspace"). */
+  extraBreakdowns?: { id: string; label: string }[];
+  intro?: string;
 }) {
+  const allBreakdowns = [...extraBreakdowns, ...RETELL_BREAKDOWNS];
   const m = (id: string) => METRICS.find((x) => x.id === id)!;
   const s = summarize(calls, { timezone });
   const x = timeSeries(calls, m("call_count"), "count", bucket, range, timezone).x;
@@ -65,7 +69,7 @@ export default function RetellAnalytics({ calls, prevCalls, range, prevRange, ti
   const sentD = donut("user_sentiment", (k) => SENTIMENT_COLOR[k]);
   const dirD = donut("direction", (k) => (k === "inbound" ? "--s1" : k === "outbound" ? "--s2" : "--neutral-1"));
   const statusD = donut("call_status", (k) => (k === "ended" ? "--s3" : k === "error" ? "--status-critical" : "--neutral-1"));
-  const sub = breakdown ? `By ${RETELL_BREAKDOWNS.find((b) => b.id === breakdown)?.label ?? humanize(breakdown.replace("custom:", ""))}` : `Per ${bucket}`;
+  const sub = breakdown ? `By ${allBreakdowns.find((b) => b.id === breakdown)?.label ?? humanize(breakdown.replace("custom:", ""))}` : `Per ${bucket}`;
 
 
   return (
@@ -73,9 +77,9 @@ export default function RetellAnalytics({ calls, prevCalls, range, prevRange, ti
       <div className="flex items-end justify-between gap-x-6 gap-y-3 flex-wrap border-t border-zinc-200/80 pt-8">
         <div>
           <h2 id="retell-analytics" className="section-title">Call dashboard</h2>
-          <p className="text-[13px] text-zinc-500 mt-1">The same charts and breakdowns as Retell&apos;s Call Dashboard, from your call records.</p>
+          <p className="text-[13px] text-zinc-500 mt-1">{intro ?? "The same charts and breakdowns as Retell's Call Dashboard, from your call records."}</p>
         </div>
-        <Suspense><AnalyticsControls bucket={bucket} compare={compare} breakdown={breakdown ?? ""} breakdowns={[...RETELL_BREAKDOWNS, ...customKeys.map((k) => ({ id: `custom:${k}`, label: `Post Call Extraction: ${humanize(k)}` }))]} /></Suspense>
+        <Suspense><AnalyticsControls bucket={bucket} compare={compare} breakdown={breakdown ?? ""} breakdowns={[...allBreakdowns, ...customKeys.map((k) => ({ id: `custom:${k}`, label: `Post Call Extraction: ${humanize(k)}` }))]} /></Suspense>
       </div>
 
       {/* Row 1 — numbers */}

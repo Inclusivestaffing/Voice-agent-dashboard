@@ -13,6 +13,14 @@ const I = ({ children }: { children: React.ReactNode }) => (
 );
 
 export const Icons = {
+  overview: (
+    <I>
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+    </I>
+  ),
   analytics: (
     <I>
       <path d="M3 3v18h18" />
@@ -69,6 +77,8 @@ export interface NavItem {
 
 /** Workspace sections. `basePath` is "/demo" or `/w/<slug>`. */
 export function navItems(basePath: string, _role: Role, opts: { settings?: boolean } = {}): NavItem[] {
+  // The all-workspaces Overview has a single page.
+  if (basePath === "/overview") return [{ href: "/overview", label: "Overview", icon: Icons.overview, exact: true, keepQuery: true }];
   const demo = basePath === "/demo";
   const includeSettings = opts.settings ?? true;
 

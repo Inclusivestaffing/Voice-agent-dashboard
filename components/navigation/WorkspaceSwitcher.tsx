@@ -11,8 +11,18 @@ import { useApp } from "@/components/context/AppContext";
 
 export interface WorkspaceLite { name: string; slug: string; logo_url?: string | null }
 
+/** The all-workspaces Overview appears in the switcher like a workspace. */
+export const OVERVIEW_SLUG = "overview";
+
 function Avatar({ ws, size = "md" }: { ws: WorkspaceLite; size?: "sm" | "md" }) {
   const box = size === "md" ? "h-8 w-8 text-[13px] rounded-md" : "h-6 w-6 text-[11px] rounded-md";
+  if (ws.slug === OVERVIEW_SLUG) {
+    return (
+      <span className={cx(box, "shrink-0 grid place-items-center bg-brand text-zinc-900 shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]")} aria-hidden>
+        <svg className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+      </span>
+    );
+  }
   // eslint-disable-next-line @next/next/no-img-element -- small workspace logo from Supabase storage
   if (ws.logo_url) return <img src={ws.logo_url} alt="" className={cx(box, "object-contain bg-white border border-zinc-200/70 shrink-0")} />;
   return (
@@ -71,7 +81,7 @@ export default function WorkspaceSwitcher({ current, workspaces, demo = false, s
         <Avatar ws={current} />
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-semibold text-zinc-900 truncate leading-tight">{current.name}</span>
-          <span className="block text-[11px] text-zinc-500 truncate leading-tight mt-0.5">{switching ? "Switching…" : demo ? (live ? "Live from Retell" : "Sample workspace") : "Workspace"}</span>
+          <span className="block text-[11px] text-zinc-500 truncate leading-tight mt-0.5">{switching ? "Switching…" : current.slug === OVERVIEW_SLUG ? "All workspaces" : demo ? (live ? "Live from Retell" : "Sample workspace") : "Workspace"}</span>
         </span>
         <svg className="h-4 w-4 text-zinc-400 group-hover:text-zinc-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg>
       </button>
@@ -88,10 +98,18 @@ export default function WorkspaceSwitcher({ current, workspaces, demo = false, s
                   <Avatar ws={ws} size="sm" />
                   <span className="flex-1 min-w-0 truncate font-medium text-zinc-800">{ws.name}</span>
                   {demo && ws.slug === "sample" && <span className="text-[11px] text-zinc-400">Sample</span>}
+                  {ws.slug === OVERVIEW_SLUG && <span className="text-[11px] text-zinc-400">All</span>}
                   {on && <Check />}
                 </>
               );
               const cls = cx("w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-left", on ? "bg-zinc-100/80" : "hover:bg-zinc-50");
+              const divider = ws.slug === OVERVIEW_SLUG ? <div key="ov-div" className="my-1 h-px bg-zinc-100" /> : null;
+              if (ws.slug === OVERVIEW_SLUG) {
+                return [
+                  <Link key={ws.slug} href="/overview" role="menuitemradio" aria-checked={on} onClick={() => setOpen(false)} className={cls}>{body}</Link>,
+                  divider,
+                ];
+              }
               return demo ? (
                 <button key={ws.slug} type="button" role="menuitemradio" aria-checked={on} className={cls}
                   onClick={() => { setOpen(false); if (!on) startSwitch(() => switchWorkspace(ws.slug)); }}>

@@ -8,6 +8,7 @@ import { signOut } from "@/app/unlock/actions";
 import InboxButton from "@/components/inbox/InboxButton";
 
 const SECTIONS: [RegExp, string, string][] = [
+  [/^\/overview/, "All workspaces", ""],
   [/\/calls\/[^/]+$/, "Call History", "/calls"],
   [/\/calls$/, "Call History", ""],
   [/\/reports\/(view|[^/]+)$/, "Reports", "/reports"],

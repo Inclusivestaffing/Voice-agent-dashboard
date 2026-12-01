@@ -56,9 +56,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        // Straight to the right place in one hop (no second redirect to add the demo's date range).
+        // Home is the all-workspaces Overview.
         source: "/",
-        destination: process.env.NEXT_PUBLIC_SUPABASE_URL ? "/workspaces" : "/demo",
+        destination: process.env.NEXT_PUBLIC_SUPABASE_URL ? "/workspaces" : "/overview",
         permanent: false,
       },
       // Without Supabase there are no user accounts: /login is the dashboard sign-in.

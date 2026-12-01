@@ -31,6 +31,8 @@ export interface AnalyticsCall {
   custom_analysis?: Record<string, unknown> | null;
   metadata?: Record<string, unknown> | null;
   dynamic_variables?: Record<string, unknown> | null;
+  /** Set on the all-workspaces Overview: which workspace (client) the call belongs to. */
+  workspace_name?: string | null;
   // joined
   outcome?: Outcome | null;
   primary_root_cause?: string | null;
@@ -292,7 +294,7 @@ export const METRICS: MetricDef[] = [
 ];
 
 export type Dimension = "agent" | "agent_version" | "disconnection_reason" | "call_status" | "call_successful"
-  | "call_type" | "direction" | "user_sentiment" | "outcome" | "root_cause" | `custom:${string}`;
+  | "call_type" | "direction" | "user_sentiment" | "outcome" | "root_cause" | "workspace" | `custom:${string}`;
 
 export const DIMENSIONS: { id: Dimension; label: string }[] = [
   { id: "agent", label: "Agent" },
@@ -309,6 +311,7 @@ export const DIMENSIONS: { id: Dimension; label: string }[] = [
 
 export function dimensionValue(c: AnalyticsCall, dim: Dimension): string {
   switch (dim) {
+    case "workspace": return c.workspace_name ?? "unknown";
     case "agent": return c.agent_name ?? c.agent_id ?? "unknown";
     case "agent_version": return `${c.agent_name ?? c.agent_id ?? "agent"} v${c.agent_version ?? "?"}`;
     case "call_successful": return c.call_successful == null ? "unknown" : c.call_successful ? "Successful" : "Unsuccessful";

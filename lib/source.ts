@@ -66,7 +66,7 @@ export const getSource = cache(async (): Promise<Source> => {
 });
 
 /** Filter menus built from the calls actually in the window. */
-function liveOptions(calls: DemoCall[], agents: { id: string; name: string }[]): FilterOptions {
+export function liveOptions(calls: DemoCall[], agents: { id: string; name: string }[]): FilterOptions {
   const versions = new Map<string, string>();
   const disc = new Set<string>();
   const fields = (pick: (c: DemoCall) => Record<string, unknown> | null | undefined) => {

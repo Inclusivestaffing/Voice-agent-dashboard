@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false, fo
 
 /** Password screen in front of the dashboard when real call data is stored on the server. */
 export default async function UnlockPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next = "/demo" } = await searchParams;
-  if (!passwordConfigured() || (await isSignedIn())) redirect("/demo");
+  const { next = "/overview" } = await searchParams;
+  if (!passwordConfigured() || (await isSignedIn())) redirect("/overview");
   return (
     <main className="min-h-dvh grid place-items-center bg-bg px-4">
       <div className="w-full max-w-sm">

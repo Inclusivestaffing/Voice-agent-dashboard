@@ -25,7 +25,7 @@ export async function unlock(_: UnlockState, form: FormData): Promise<UnlockStat
   misses.delete(ip);
   await startSession();
   const next = String(form.get("next") ?? "/demo");
-  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/demo");
+  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/overview");
 }
 
 export async function signOut() {

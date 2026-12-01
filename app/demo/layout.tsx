@@ -15,7 +15,8 @@ export default async function DemoLayout({ children }: { children: React.ReactNo
   const src = await getSource();
   const [active, created] = await Promise.all([getActiveWorkspace(), listWorkspaces()]);
   const sample = { name: "Open Water Marine", slug: SAMPLE_ID, logo_url: null };
-  const all = [sample, ...created.map((w) => ({ name: w.name, slug: w.id, logo_url: null }))];
+  const overview = { name: "Overview", slug: "overview", logo_url: null };
+  const all = [overview, sample, ...created.map((w) => ({ name: w.name, slug: w.id, logo_url: null }))];
   const ws = active ? { name: active.name, slug: active.id, logo_url: null } : sample;
   return (
     <AppProvider initialRole="admin" workspaceId="demo" live={src.live}>
